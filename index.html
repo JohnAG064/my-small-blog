@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой Простой Блог</title>
+    
+    <style>
+        /* CSS-ПЕРЕМЕННЫЕ ДЛЯ ТЕМ */
+        
+        :root {
+            --bg-color: #000000;
+            --text-color: #55FF55;
+            --header-bg: #000000;
+            --post-bg: #040404;
+            --post-link: #33CC33;
+            --post-meta-color: #229922;
+            --pre-bg: #000000;
+            --border-style: 2px solid var(--text-color);
+            --post-border: 1px solid var(--post-meta-color);
+            --font-family: 'Courier New', monospace;
+            --shadow: 0 0 5px var(--text-color);
+            --radius: 0;
+        }
+        
+        body.minimalist-mode {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --header-bg: #f5f5f5;
+            --post-bg: #ffffff;
+            --post-link: #007bff;
+            --post-meta-color: #777777;
+            --pre-bg: #eeeeee;
+            --border-style: 1px solid #cccccc;
+            --post-border: 1px solid #e0e0e0;
+            --font-family: 'Arial', sans-serif;
+            --shadow: none;
+            --radius: 8px;
+        }
+
+        body.balanced-mode {
+            --bg-color: #202020; 
+            --text-color: #d0d0d0; 
+            --header-bg: #151515; 
+            --post-bg: #2b2b2b; 
+            --post-link: #3498db; 
+            --post-meta-color: #999999;
+            --pre-bg: #111111;
+            --border-style: 1px solid #3498db;
+            --post-border: none;
+            --font-family: 'Verdana', sans-serif;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            --radius: 6px;
+        }
+
+        /* ОСНОВНЫЕ СТИЛИ */
+        body {
+            font-family: var(--font-family); 
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            transition: all 0.3s ease; 
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: var(--text-color);
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative; 
+            border-bottom: var(--border-style);
+            transition: all 0.3s ease;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: var(--shadow); 
+        }
+        
+        header p {
+            color: var(--post-meta-color);
+        }
+
+        #theme-select {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: var(--post-link);
+            color: var(--post-bg); 
+            border: 1px solid var(--text-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        #theme-select:hover {
+            opacity: 0.8;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+            padding: 0 20px;
+        }
+
+        .post {
+            background: var(--post-bg);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: var(--radius); 
+            box-shadow: none;
+            border: var(--post-border);
+            transition: all 0.3s ease;
+        }
+        
+        .post:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .post h2 {
+            color: var(--post-link);
+            margin-top: 0;
+            transition: color 0.3s;
+        }
+        
+        .post a, .post h3 strong {
+            color: var(--post-link);
+            text-decoration: none;
+        }
+        .post a:hover {
+            text-decoration: underline;
+        }
+
+        .post pre {
+            background: var(--pre-bg);
+            color: var(--text-color);
+            padding: 10px;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            border: 1px solid var(--post-meta-color);
+            white-space: pre-wrap; 
+        }
+
+        .post-meta {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--post-meta-color);
+            border-top: 1px solid var(--post-meta-color);
+            padding-top: 10px;
+            margin-top: 15px;
+            transition: color 0.3s, border-top-color 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px 0;
+            background-color: var(--header-bg);
+            color: var(--text-color);
+            margin-top: 20px;
+            border-top: var(--border-style);
+            transition: all 0.3s ease;
+        }
+
+        /* СТИЛИ ДЛЯ LIGHTBOX */
+        
+        .thumbnail-style {
+            width: 150px; 
+            height: auto;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid var(--text-color);
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+        
+        .thumbnail-style:hover {
+            opacity: 0.8;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .lightbox {
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            text-align: center;
+            padding-top: 50px;
+            overflow: auto; 
+        }
+
+        .lightbox img {
+            max-width: 90%; 
+            max-height: 90vh; 
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            margin: auto;
+            display: block;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+        
+        .lightbox-close:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="balanced-mode"> 
+
+    <header>
+        <select id="theme-select" onchange="setTheme(this.value)">
+            <option value="minimalist">✨ Минималистичный</option>
+            <option value="balanced">⚙️ Умеренный Контраст</option>
+            <option value="hacker">💻 Хакерский (Ч/З)</option>
+        </select>
+        
+        <h1>Моя идея</h1>
+        <p>Мысли, идеи и немного кода</p>
+    </header>
+
+    <div class="container">
+        
+        <article class="post">
+            <h2>Моя идея</h2>
+            <div class="post-meta">
+                11.11.2025 
+            </div>
+            <p>
+                Привет. Это мой небольшой блог, где я пишу про свою небольшую идею (извиняюсь за тофтологию). 
+                Я решил создать свой ИИ, который будет немного похожим на человека.
+            </p>
+            <p>
+                Я уже реализовал простую память для неё (врать не буду, я сгенерировал эту часть кода спомошью Gemini). И она, вроде бы, не сходит с ума, из-за многих сообщений. И у неё уже есть резирвное копирование памяти, плюс она ориентируеться во времени. 
+            </p>
+            <p>
+                В будущем я думаю сделать на базе этого кода антропоморфного робота. Но это если я его не заброшу плюс если мне кто то может помочь с реализованием этого проекта. 
+            </p>
+        </article>
+
+        <article class="post">
+            <h2>Первая реализация</h2>
+            <div class="post-meta">
+                11.11.2025
+            </div>
+            <p>
+                Несколько фото структуры папок, и код.
+            </p>
+            <p>
+                <a href="images/img1.png" class="lightbox-trigger">
+                    <img src="images/img1.png" alt="Фото всех папок" class="thumbnail-style">
+                </a>
+                
+                <a href="images/img2.png" class="lightbox-trigger">
+                    <img src="images/img2.png" alt="Фото папки резервного копирования" class="thumbnail-style">
+                </a>
+                <p>
+                <a href="files/5.py">Код</a>
+                </p>
+                <p>
+                    Вообщем структура самого проекта такая:
+                <pre>
+    AI memory
+    |
+    ↦ 5.py
+    ↦ chat_history.json
+    ↳ history_archives
+        |
+        ↦ 2025-11-10_12-54-06
+        |    |
+        |    ↳chat_history.json
+        ↦ 2025-11-10_13-01-55
+        |    ↳ chat_history.json
+        ...
+        ↳ n
+            ↳ chat_history.json
+                </pre>
+                </p>
+                
+            </p>
+        </article>
+
+        <article class="post">
+            <h2></h2>
+            <div class="post-meta">
+                
+            </div>
+            <p>
+            </p>
+        </article>
+        
+        </div>
+
+    <footer>
+        <p>&copy; 2025 JohnAG064</p>
+        <p>
+            <h6>Прошу только одно. Не воруште код, видавая его за свой.</h6> 
+        </p>
+    </footer>
+
+    <div id="imageLightbox" class="lightbox">
+        <span class="lightbox-close">&times;</span>
+        <img id="lightboxImage" src="" alt="">
+    </div>
+
+    <script>
+        // --- JAVASCRIPT ДЛЯ LIGHTBOX ---
+        
+        const triggers = document.querySelectorAll('.lightbox-trigger');
+        const lightbox = document.getElementById('imageLightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const closeButton = document.querySelector('.lightbox-close');
+        
+        triggers.forEach(trigger => {
+            trigger.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                lightboxImage.src = this.href;
+                lightbox.style.display = 'flex'; 
+                lightboxImage.style.margin = 'auto'; 
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+            lightboxImage.src = ''; 
+        }
+
+        closeButton.addEventListener('click', closeLightbox);
+        
+        lightbox.addEventListener('click', function(e) {
+            if (e.target.classList.contains('lightbox')) {
+                closeLightbox();
+            }
+        });
+        
+        
+        // --- JAVASCRIPT ДЛЯ СМЕНЫ ТЕМЫ ---
+        
+        const themeSelect = document.getElementById('theme-select');
+
+        function setTheme(mode) {
+            document.body.classList.remove('hacker-mode', 'minimalist-mode', 'balanced-mode');
+            
+            if (mode === 'hacker') {
+                document.body.classList.add('hacker-mode');
+            } else if (mode === 'minimalist') {
+                document.body.classList.add('minimalist-mode');
+            } else if (mode === 'balanced') {
+                document.body.classList.add('balanced-mode');
+            }
+            
+            localStorage.setItem('theme', mode);
+
+            if (themeSelect) {
+                themeSelect.value = mode;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'balanced'; 
+            
+            if (themeSelect) {
+                setTheme(savedTheme);
+            }
+        });
+        
+    </script>
+
+</body>
+</html>
